@@ -18,7 +18,8 @@ It makes no requests to external networks.
 
 ## Requirements
 
-Bitbucket Data Center 10.2.x (tested on 10.2.7), Java 21. Installation: [docs/INSTALL.md](docs/INSTALL.md).
+Bitbucket Data Center 10.2.x (tested on 10.2.7), Java 21. Download the signed jar from the
+[releases page](https://github.com/hkaplay/bitbucket-contributions-heatmap/releases) and follow [docs/INSTALL.md](docs/INSTALL.md).
 
 ## Running locally
 

@@ -4,9 +4,16 @@ Required: Bitbucket Data Center 10.2.x and system administrator permission. Try 
 
 ## 1. App signing
 
-UPM 8, which ships with Bitbucket 10.2, rejects an unsigned app with "Signature check failed!". There are two options; the choice is the administrator's.
+UPM 8, which ships with Bitbucket 10.2, rejects an unsigned app with "Signature check failed!". The choice between the options below is the administrator's.
 
-### Option A: Sign with an in-house certificate (recommended)
+### Using the published release
+
+Each [release](https://github.com/hkaplay/bitbucket-contributions-heatmap/releases) contains three files: the jar, its signature
+(`.jar.sig.txt`) and the certificate `hkaplay-app-signing.pem`. Put the certificate in the truststore as described for the
+server administrator in option A, then paste the contents of the signature file when uploading the jar.
+Trusting this certificate means trusting every app signed with it; if you prefer not to, build and sign the app yourself with option A.
+
+### Option A: Sign with an in-house certificate (recommended for your own builds)
 
 **The person who builds the app** generates a key and certificate once (OpenSSL 3; the `openssl` bundled with macOS is not sufficient):
 
@@ -81,7 +88,7 @@ Source: Atlassian, "Configuring UPM app signature check" and "Generating app sig
 ## 2. Upload
 
 1. **Administration → Manage apps → Upload app**
-2. Select `bitbucket-contributions-1.0.0.jar`; with option A, also paste the signature.
+2. Select `bitbucket-contributions-1.0.0.jar`; unless the check is disabled, also paste the signature.
 3. "Contributions Heatmap for Bitbucket" should appear in the list as *Enabled*.
 
 If there is no *Upload app* button, add `-Dupm.plugin.upload.enabled=true` to the JVM options and restart.
