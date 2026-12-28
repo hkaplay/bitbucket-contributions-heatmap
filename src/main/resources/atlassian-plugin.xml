@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<atlassian-plugin key="${atlassian.plugin.key}" name="${project.name}" plugins-version="2">
+    <plugin-info>
+        <description>${project.description}</description>
+        <version>${project.version}</version>
+        <vendor name="${project.organization.name}" url="${project.organization.url}"/>
+    </plugin-info>
+
+    <!-- Only for menu names. ContributionsServlet provides the page texts. -->
+    <resource type="i18n" name="i18n" location="i18n/contributions"/>
+
+    <ao key="ao">
+        <entity>dev.kaplay.bitbucket.contributions.model.ContribCommit</entity>
+        <entity>dev.kaplay.bitbucket.contributions.model.ContribPullRequest</entity>
+        <entity>dev.kaplay.bitbucket.contributions.model.ContribReview</entity>
+        <entity>dev.kaplay.bitbucket.contributions.model.ContribRepoState</entity>
+        <entity>dev.kaplay.bitbucket.contributions.model.ContribUserAlias</entity>
+    </ao>
+
+    <rest key="rest" path="/contributions" version="1.0">
+        <package>dev.kaplay.bitbucket.contributions.rest</package>
+    </rest>
+
+    <servlet key="servlet" class="dev.kaplay.bitbucket.contributions.web.ContributionsServlet">
+        <url-pattern>/contributions/*</url-pattern>
+    </servlet>
+
+    <web-item key="contributions-tab" name="Profile tab" section="bitbucket.user.profile.secondary.tabs" weight="20">
+        <label key="contributions.tab"/>
+        <link>${navBuilder.pluginServlets().path('contributions', 'users', $profileUser.slug).buildRelNoContext()}</link>
+        <condition class="com.atlassian.bitbucket.web.conditions.IsUserOfTypeCondition">
+            <param name="userKey">profileUser</param>
+            <param name="userType">NORMAL</param>
+        </condition>
+    </web-item>
+    <web-item key="contributions-account" name="Account settings" section="bitbucket.user.account.nav" weight="80">
+        <label key="contributions.tab"/>
+        <link>/plugins/servlet/contributions/account</link>
+    </web-item>
+    <web-item key="contributions-admin" name="Administration" section="atl.admin/admin-settings-section" weight="90">
+        <condition class="com.atlassian.bitbucket.web.conditions.HasGlobalPermissionCondition">
+            <param name="permission">SYS_ADMIN</param>
+        </condition>
+        <label key="contributions.tab"/>
+        <link>/plugins/servlet/contributions/admin</link>
+    </web-item>
+
+    <client-resource key="server-soy" name="Server-side templates">
+        <directory location="/templates/"/>
+    </client-resource>
+
+    <client-resource key="common" name="Shared scripts and styles">
+        <resource type="download" name="stats.js" location="/frontend/stats.js"/>
+        <resource type="download" name="common.js" location="/frontend/common.js"/>
+        <resource type="download" name="contributions.css" location="/frontend/contributions.css"/>
+    </client-resource>
+    <client-resource key="profile" name="Profile tab">
+        <resource type="download" name="profile.js" location="/frontend/profile.js"/>
+        <dependency>${atlassian.plugin.key}:common</dependency>
+        <context>kaplay.contributions.profile</context>
+    </client-resource>
+    <client-resource key="settings" name="Account and administration pages">
+        <resource type="download" name="settings.js" location="/frontend/settings.js"/>
+        <dependency>${atlassian.plugin.key}:common</dependency>
+        <context>kaplay.contributions.settings</context>
+    </client-resource>
+</atlassian-plugin>

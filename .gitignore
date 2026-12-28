@@ -1,0 +1,8 @@
+.env
+target/
+docker/signing/
+.DS_Store
+# Internal notes; not published.
+CLAUDE.md
+*.local.md
+__pycache__/

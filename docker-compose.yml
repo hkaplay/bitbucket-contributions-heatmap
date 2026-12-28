@@ -1,0 +1,62 @@
+# Local development/test environment. Not for production (see docs/INSTALL.md).
+name: bitbucket-heatmap
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: bitbucket
+      POSTGRES_USER: bitbucket
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?run docker/init-env.sh first}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bitbucket"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  bitbucket:
+    image: atlassian/bitbucket:10.2.7-jdk21
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:7990:7990"
+      - "127.0.0.1:7999:7999"
+    environment:
+      TZ: Europe/Istanbul   # the app's default time zone; the end-to-end test relies on it
+      JDBC_DRIVER: org.postgresql.Driver
+      JDBC_URL: jdbc:postgresql://db:5432/bitbucket
+      JDBC_USER: bitbucket
+      JDBC_PASSWORD: ${DB_PASSWORD}
+      JVM_MINIMUM_MEMORY: 512m
+      JVM_MAXIMUM_MEMORY: 1536m
+      # Basic auth is off by default in 10.x; enabled only for the local test scripts.
+      JVM_SUPPORT_RECOMMENDED_ARGS: >-
+        -Dcom.atlassian.plugins.authentication.basic.auth.filter.force.allow=true
+        -Datlassian.upm.configuration.directory=/opt/upmconfig
+        -Dupm.plugin.upload.enabled=true
+      SEARCH_ENABLED: "false"
+      SETUP_DISPLAYNAME: Bitbucket Heatmap Dev
+      SETUP_BASEURL: http://localhost:7990
+      SETUP_LICENSE: ${BITBUCKET_LICENSE}
+      SETUP_SYSADMIN_USERNAME: admin
+      SETUP_SYSADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      SETUP_SYSADMIN_DISPLAYNAME: Admin
+      SETUP_SYSADMIN_EMAILADDRESS: admin@example.test
+    volumes:
+      - home:/var/atlassian/application-data/bitbucket
+      # UPM safety check: the product user must neither own nor be able to write to this folder.
+      # A root-owned volume, because bind mounts misreport ownership on macOS; deploy.sh adds the certificate.
+      - upmconfig:/opt/upmconfig
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:7990/status | grep -q RUNNING"]
+      interval: 5s
+      timeout: 5s
+      retries: 100
+
+volumes:
+  db:
+  home:
+  upmconfig:

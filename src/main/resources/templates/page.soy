@@ -1,0 +1,125 @@
+{namespace contributions.page}
+
+/**
+ * @param user
+ * @param text
+ */
+{template .profile}
+{webResourceManager_requireResourcesForContext('kaplay.contributions.profile')}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="decorator" content="bitbucket.users.profile">
+    <meta name="userSlug" content="{$user.slug}">
+    <meta name="activeTab" content="contributions-tab">
+    <title>{$user.displayName} / {$text['contributions.tab']}</title>
+</head>
+<body>
+    <div id="contributions-profile" class="gc-root" data-user-slug="{$user.slug}">
+        <p class="gc-muted" role="status">{$text['contributions.loading']}</p>
+    </div>
+    {call .messages data="all" /}
+</body>
+</html>
+{/template}
+
+/**
+ * @param user
+ * @param text
+ */
+{template .account}
+{webResourceManager_requireResourcesForContext('kaplay.contributions.settings')}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="decorator" content="bitbucket.users.account">
+    <meta name="userSlug" content="{$user.slug}">
+    <meta name="activeTab" content="contributions-account">
+    <title>{$text['contributions.account.tab']}</title>
+</head>
+<body>
+    <div class="gc-root">
+        <h2>{$text['contributions.account.tab']}</h2>
+        <p>{$text['contributions.alias.help']}</p>
+        <div id="contributions-aliases" data-user-slug="{$user.slug}"></div>
+    </div>
+    {call .messages data="all" /}
+</body>
+</html>
+{/template}
+
+/**
+ * @param text
+ * @param systemTimezone
+ */
+{template .admin}
+{webResourceManager_requireResourcesForContext('kaplay.contributions.settings')}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="decorator" content="atl.admin">
+    <meta name="activeTab" content="contributions-admin">
+    <title>{$text['contributions.admin.title']}</title>
+</head>
+<body>
+    <div class="gc-root" id="contributions-admin">
+        <h2>{$text['contributions.admin.title']}</h2>
+        <form class="aui" id="contributions-settings">
+            <div class="field-group">
+                <label for="gc-timezone">{$text['contributions.admin.timezone']}</label>
+                <input class="text long-field" id="gc-timezone" list="gc-zones" autocomplete="off" placeholder="{$systemTimezone}">
+                <datalist id="gc-zones"></datalist>
+                <div class="description">{$text['contributions.admin.timezone.help']}</div>
+            </div>
+            <div class="field-group">
+                <label for="gc-excluded">{$text['contributions.admin.excluded']}</label>
+                <textarea class="textarea long-field" id="gc-excluded" rows="4"></textarea>
+                <div class="description">{$text['contributions.admin.excluded.help']}</div>
+            </div>
+            <div class="field-group">
+                <label for="gc-parallelism">{$text['contributions.admin.parallelism']}</label>
+                <input class="text short-field" id="gc-parallelism" type="number" min="1" max="8" required>
+            </div>
+            <div class="field-group">
+                <label for="gc-batch">{$text['contributions.admin.batch']}</label>
+                <input class="text short-field" id="gc-batch" type="number" min="50" max="1000" required>
+            </div>
+            <div class="buttons-container"><div class="buttons">
+                <button class="aui-button aui-button-primary" type="submit">{$text['contributions.save']}</button>
+            </div></div>
+        </form>
+
+        <h3>{$text['contributions.admin.index']}</h3>
+        <p id="contributions-progress" role="status">{$text['contributions.loading']}</p>
+        <button class="aui-button" type="button" id="contributions-reindex">{$text['contributions.admin.reindex']}</button>
+        <div class="gc-scroll"><table class="aui gc-status">
+            <thead><tr>
+                <th>{$text['contributions.repo']}</th>
+                <th>{$text['contributions.admin.lastIndexed']}</th>
+                <th>{$text['contributions.admin.state']}</th>
+            </tr></thead>
+            <tbody id="contributions-repos"></tbody>
+        </table></div>
+
+        <h3>{$text['contributions.account.tab']}</h3>
+        <form class="aui gc-inline" id="contributions-alias-user">
+            <label for="gc-user">{$text['contributions.admin.user']}</label>
+            <input class="text medium-field" id="gc-user" autocomplete="off" required>
+            <button class="aui-button" type="submit">{$text['contributions.admin.show']}</button>
+        </form>
+        <div id="contributions-aliases"></div>
+    </div>
+    {call .messages data="all" /}
+</body>
+</html>
+{/template}
+
+/**
+ * Texts read by JavaScript (common.js, ns.text).
+ * @param text
+ */
+{template .messages}
+<template id="contributions-messages">
+    {foreach $key in keys($text)}<i data-key="{$key}">{$text[$key]}</i>{/foreach}
+</template>
+{/template}
